@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обратная связь — ЛР 4</title>
+<style>
+body {font:17px Arial; background:#eef2f6; max-width:560px; margin:40px auto}
+main {background:white; padding:28px; border-radius:14px}
+label {display:block; margin-top:16px}
+input,select,textarea,button {font:inherit; padding:8px; box-sizing:border-box}
+input:not([type=checkbox]),select,textarea {display:block; width:100%; margin-top:6px}
+textarea {height:110px; resize:vertical}
+.consent {display:flex; gap:8px; align-items:flex-start}
+.error {color:#b3261e; font-size:15px; margin:4px 0 0; min-height:18px}
+.invalid {border:2px solid #b3261e}
+button {margin-top:20px; cursor:pointer}
+#success {background:#e6f4ea; color:#1e6b34; padding:16px; border-radius:10px}
+[hidden] {display:none !important}
+</style>
+<main>
+<h1>Обратная связь</h1>
+<form id="contact-form" novalidate>
+  <label for="name">Имя *</label>
+  <input id="name" name="name" autocomplete="name">
+  <p class="error" id="name-error" role="alert"></p>
+
+  <label for="email">Email *</label>
+  <input id="email" name="email" autocomplete="email">
+  <p class="error" id="email-error" role="alert"></p>
+
+  <label for="phone">Телефон (необязательно)</label>
+  <input id="phone" name="phone" placeholder="+79991234567" autocomplete="tel">
+  <p class="error" id="phone-error" role="alert"></p>
+
+  <label for="topic">Тема обращения *</label>
+  <select id="topic" name="topic">
+    <option value="">— выберите тему —</option>
+    <option value="question">Вопрос</option>
+    <option value="idea">Предложение</option>
+    <option value="complaint">Жалоба</option>
+  </select>
+  <p class="error" id="topic-error" role="alert"></p>
+
+  <label for="message">Сообщение * (10–500 символов)</label>
+  <textarea id="message" name="message"></textarea>
+  <p class="error" id="message-error" role="alert"></p>
+
+  <label class="consent"><input id="consent" name="consent" type="checkbox">
+    Согласен(на) на обработку персональных данных *</label>
+  <p class="error" id="consent-error" role="alert"></p>
+
+  <button id="submit" type="submit">Отправить</button>
+</form>
+<section id="success" hidden>
+  <p id="success-text"></p>
+  <button id="again" type="button">Отправить ещё</button>
+</section>
+</main>
+<script>
+// Учебная форма: данные никуда не отправляются, проверка выполняется в браузере.
+const form = document.getElementById('contact-form');
+const success = document.getElementById('success');
+const successText = document.getElementById('success-text');
+const NAME_RE = /^[A-Za-zА-Яа-яЁё\- ]{2,50}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+const PHONE_RE = /^\+7\d{10}$/;
+
+function value(id) { return document.getElementById(id).value.trim(); }
+
+function validate() {
+  const errors = {};
+  const name = value('name');
+  if (!name) errors.name = 'Введите имя';
+  else if (!NAME_RE.test(name)) errors.name = 'Имя должно содержать от 2 до 50 букв';
+
+  const email = value('email');
+  if (!email) errors.email = 'Введите email';
+  else if (!EMAIL_RE.test(email)) errors.email = 'Введите корректный email';
+
+  const phone = value('phone').replace(/[\s()-]/g, '');
+  if (phone && !PHONE_RE.test(phone)) errors.phone = 'Телефон в формате +7XXXXXXXXXX';
+
+  if (!value('topic')) errors.topic = 'Выберите тему обращения';
+
+  const message = value('message');
+  if (!message) errors.message = 'Введите сообщение';
+  else if (message.length < 10 || message.length > 500)
+    errors.message = 'Сообщение должно содержать от 10 до 500 символов';
+
+  if (!document.getElementById('consent').checked)
+    errors.consent = 'Необходимо согласие на обработку данных';
+  return errors;
+}
+
+function showErrors(errors) {
+  for (const field of ['name', 'email', 'phone', 'topic', 'message', 'consent']) {
+    document.getElementById(field + '-error').textContent = errors[field] || '';
+    document.getElementById(field).classList.toggle('invalid', Boolean(errors[field]));
+  }
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const errors = validate();
+  showErrors(errors);
+  if (Object.keys(errors).length) return;
+  successText.textContent = 'Спасибо, ' + value('name') + '! Ваше сообщение отправлено.';
+  form.hidden = true; success.hidden = false;
+});
+
+document.getElementById('again').addEventListener('click', () => {
+  form.reset(); showErrors({});
+  success.hidden = true; form.hidden = false;
+  document.getElementById('name').focus();
+});
+</script>
+</html>
